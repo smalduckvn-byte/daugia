@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đấu Giá Toán 12: Phương Sai &amp; Độ Lệch Chuẩn</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts tiếng Việt: Montserrat & Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#0F2537',
+              light: '#1A3A54',
+              dark: '#091724',
+            },
+            amberbrand: {
+              DEFAULT: '#F59E0B',
+              hover: '#D97706',
+              light: '#FEF3C7',
+            },
+            surface: '#F8FAFC',
+          },
+          fontFamily: {
+            heading: ['Montserrat', 'sans-serif'],
+            body: ['"Be Vietnam Pro"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #091724;
+      color: #0F2537;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Hiệu ứng chuyển màn hình */
+    .screen-fade {
+      animation: screenEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes screenEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Hiệu ứng nút bấm */
+    .btn-pop {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px rgba(15, 37, 55, 0.25);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Dấu mộc chốt giá */
+    @keyframes stampSlam {
+      0% {
+        opacity: 0;
+        transform: scale(2.4) rotate(-14deg);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(0.92) rotate(-6deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(-6deg);
+      }
+    }
+    .stamp-animate {
+      animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Hiệu ứng mở phong bì */
+    @keyframes envelopeReveal {
+      0% {
+        transform: scale(0.86) rotateY(85deg);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1) rotateY(0deg);
+        opacity: 1;
+      }
+    }
+    .envelope-open {
+      animation: envelopeReveal 0.42s ease-out forwards;
+    }
+
+    /* Ký hiệu toán học */
+    .math-expr {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+    }
+    .overbar {
+      text-decoration: overline;
+      text-decoration-thickness: 2px;
+    }
+
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-1 sm:p-2 md:p-3">
+
+  <!-- Khung trình chiếu chính 16:9 -->
+  <div id="presentation-frame" class="w-full max-w-[1680px] min-h-[94vh] bg-surface rounded-2xl shadow-2xl border-4 border-navy-light flex flex-col justify-between overflow-hidden relative">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-navy text-white px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-4 border-amberbrand shrink-0">
+      <div class="flex items-center gap-3">
+        <button onclick="navigateTo('cover')" title="Về trang bìa" class="flex items-center gap-2.5 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-amberbrand text-navy flex items-center justify-center font-title font-black text-xl shadow-md group-hover:scale-105 transition">
+            σ²
+          </div>
+          <div>
+            <div class="font-title font-extrabold text-sm sm:text-base md:text-lg tracking-wide text-amberbrand uppercase leading-tight">
+              Đấu Giá Toán 12
+            </div>
+            <div class="text-xs text-slate-300 font-medium hidden sm:block">
+              Phương sai &amp; Độ lệch chuẩn
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="navigateTo('rules')" id="nav-rules" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-navy-light hover:bg-amberbrand hover:text-navy transition">
+          Luật chơi
+        </button>
+        <button onclick="navigateTo('steps')" id="nav-steps" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-navy-light hover:bg-amberbrand hover:text-navy transition">
+          Cách chơi
+        </button>
+        <button onclick="navigateTo('sample')" id="nav-sample" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-navy-light hover:bg-amberbrand hover:text-navy transition">
+          Chơi thử
+        </button>
+        <button onclick="navigateTo('menu')" id="nav-menu" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amberbrand text-navy hover:bg-amberbrand-hover transition shadow">
+          Menu 8 Lô
+        </button>
+        <button onclick="navigateTo('summary')" id="nav-summary" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          Tổng kết
+        </button>
+        <button onclick="toggleFullscreen()" title="Toàn màn hình (F11)" class="p-1.5 rounded-lg bg-navy-light hover:bg-slate-700 text-slate-200 transition" aria-label="Toàn màn hình">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Khu vực nội dung chính -->
+    <main id="main-stage" class="flex-1 flex flex-col justify-center p-4 sm:p-6 md:p-8 overflow-y-auto relative">
+      <!-- Render động qua JavaScript -->
+    </main>
+
+    <!-- Bảng điểm 4 nhóm trực tiếp ở chân trang (tự động lưu localStorage) -->
+    <footer id="scoreboard-bar" class="bg-navy text-white px-3 sm:px-6 py-2.5 border-t-2 border-navy-light shrink-0">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-amberbrand uppercase tracking-wider shrink-0">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+          <span>Điểm 4 nhóm:</span>
+        </div>
+
+        <!-- 4 thẻ điểm nhóm -->
+        <div id="teams-container" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 w-full lg:w-auto flex-1 max-w-5xl">
+          <!-- Render động -->
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="save-indicator" class="text-[11px] text-emerald-300 font-semibold hidden sm:inline">Đã lưu</span>
+          <button onclick="openResetModal()" class="text-xs font-semibold text-slate-300 hover:text-amberbrand underline px-2 py-1">
+            Đặt lại game
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Modal xác nhận tùy chỉnh (không dùng alert/confirm) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 border-4 border-navy shadow-2xl screen-fade">
+        <h3 id="modal-title" class="font-title font-extrabold text-2xl text-navy mb-2">Xác nhận</h3>
+        <p id="modal-body" class="text-slate-700 text-lg mb-6">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+        <div class="flex justify-end gap-3" id="modal-actions"></div>
+      </div>
+    </div>
+
+    <!-- Thông báo nổi (Toast) -->
+    <div id="toast-banner" class="pointer-events-none fixed top-20 right-6 z-40 hidden">
+      <div id="toast-content" class="bg-navy text-white border-2 border-amberbrand px-5 py-3 rounded-xl shadow-xl font-bold text-base sm:text-lg flex items-center gap-2.5"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dau_gia_toan_12_phuong_sai_v1';
+
+    /**
+     * DỮ LIỆU 8 LÔ ĐẤU GIÁ TOÁN 12 (PHƯƠNG SAI & ĐỘ LỆCH CHUẨN)
+     * Đúng tên 8 lô địa danh & thông số khởi điểm / bước giá / thưởng
+     */
+    const LOTS_DATA = [
+      {
+        id: 1,
+        lotTag: 'LÔ 1',
+        name: 'KHU NHƠN HÒA',
+        type: 'Lô thường',
+        typeKey: 'normal',
+        badgeColor: 'bg-sky-100 text-sky-900 border-sky-400',
+        startBid: 100,
+        minStep: 50,
+        reward: 150,
+        isSecretReward: false,
+        isRisky: false,
+        questionHtml: 'Nếu cộng thêm <span class="text-amberbrand-hover font-extrabold">3</span> vào mọi giá trị của một mẫu số liệu thì <strong>phương sai</strong> của mẫu mới thay đổi thế nào so với phương sai ban đầu?',
+        answerShort: 'Phương sai KHÔNG ĐỔI.',
+        explanationHtml: 'Khi cộng cùng một hằng số vào mọi giá trị của mẫu số liệu, số trung bình mới tăng thêm đúng bằng hằng số đó (<span class="math-expr"><span class="overbar">x</span>\' = <span class="overbar">x</span> + 3</span>). Do đó hiệu <span class="math-expr">(x<sub>i</sub>\' − <span class="overbar">x</span>\') = (x<sub>i</sub> − <span class="overbar">x</span>)</span> với mọi <span class="math-expr">i</span> không đổi, suy ra <strong>phương sai không thay đổi</strong>.'
+      },
+      {
+        id: 2,
+        lotTag: 'LÔ 2',
+        name: 'KHU NHƠN MỸ',
+        type: 'Lô thường',
+        typeKey: 'normal',
+        badgeColor: 'bg-sky-100 text-sky-900 border-sky-400',
+        startBid: 100,
+        minStep: 50,
+        reward: 150,
+        isSecretReward: false,
+        isRisky: false,
+        questionHtml: '<strong>Độ lệch chuẩn</strong> là căn bậc hai số học của đại lượng nào? Khi nào thì độ lệch chuẩn bằng <span class="text-amberbrand-hover font-extrabold">0</span>?',
+        answerShort: 'Căn bậc hai số học của PHƯƠNG SAI; bằng 0 khi mọi số liệu BẰNG NHAU.',
+        explanationHtml: '• Độ lệch chuẩn <span class="math-expr">s = √s²</span> là căn bậc hai số học của <strong>phương sai</strong>.<br>• Độ lệch chuẩn <span class="math-expr">s = 0</span> khi và chỉ khi phương sai <span class="math-expr">s² = 0</span>, tức là tất cả các số liệu trong mẫu đều <strong>bằng nhau</strong>.'
+      },
+      {
+        id: 3,
+        lotTag: 'LÔ 3',
+        name: 'KHU NHƠN KHÁNH',
+        type: 'Lô bí mật',
+        typeKey: 'secret',
+        badgeColor: 'bg-purple-100 text-purple-900 border-purple-400',
+        startBid: 150,
+        minStep: 50,
+        reward: 250,
+        isSecretReward: true,
+        isRisky: false,
+        questionHtml: 'Cho mẫu số liệu gồm 5 số: <span class="inline-block bg-navy text-amberbrand px-3 py-1 rounded-lg font-extrabold tracking-wider">1, 3, 5, 7, 9</span>.<br>Hãy tính số trung bình <span class="math-expr"><span class="overbar">x</span></span> và phương sai <span class="math-expr">s²</span> của mẫu số liệu trên.',
+        answerShort: 'x̄ = 5  •  s² = 8  (Thưởng bí mật: +250 điểm)',
+        explanationHtml: '• Số trung bình: <span class="math-expr"><span class="overbar">x</span> = (1 + 3 + 5 + 7 + 9) / 5 = 25 / 5 = 5</span>.<br>• Phương sai: <span class="math-expr">s² = [(1−5)² + (3−5)² + (5−5)² + (7−5)² + (9−5)²] / 5 = (16 + 4 + 0 + 4 + 16) / 5 = 40 / 5 = 8</span>.'
+      },
+      {
+        id: 4,
+        lotTag: 'LÔ 4',
+        name: 'VÙNG BÌNH ĐỊNH',
+        type: 'Lô bí mật',
+        typeKey: 'secret',
+        badgeColor: 'bg-purple-100 text-purple-900 border-purple-400',
+        startBid: 150,
+        minStep: 50,
+        reward: 250,
+        isSecretReward: true,
+        isRisky: false,
+        questionHtml: 'Nếu <strong>nhân</strong> mọi số liệu của một mẫu với <span class="text-amberbrand-hover font-extrabold">2</span> thì <strong>độ lệch chuẩn</strong> mới gấp mấy lần độ lệch chuẩn ban đầu?',
+        answerShort: 'Gấp 2 LẦN độ lệch chuẩn ban đầu (Thưởng bí mật: +250 điểm)',
+        explanationHtml: 'Khi nhân mọi giá trị của mẫu số liệu với <span class="math-expr">k = 2</span>, phương sai mới gấp <span class="math-expr">k² = 2² = 4</span> lần phương sai cũ (<span class="math-expr">s\'² = 4s²</span>). Lấy căn bậc hai số học ta được độ lệch chuẩn mới <span class="math-expr">s\' = |2|·s = 2s</span> (gấp <strong>2 lần</strong>).'
+      },
+      {
+        id: 5,
+        lotTag: 'LÔ 5',
+        name: 'ĐẠI LỘ NHƠN HÒA',
+        type: 'Lô may rủi',
+        typeKey: 'risky',
+        badgeColor: 'bg-amber-100 text-amber-900 border-amber-500',
+        startBid: 150,
+        minStep: 50,
+        reward: 0,
+        isSecretReward: false,
+        isRisky: true,
+        questionHtml: 'Hai lớp <strong>12A</strong> và <strong>12B</strong> có cùng điểm trung bình môn Toán, nhưng độ lệch chuẩn của lớp 12A nhỏ hơn lớp 12B (<span class="math-expr">s<sub>12A</sub> &lt; s<sub>12B</sub></span>). Hỏi lớp nào học <strong>đồng đều hơn</strong>?',
+        answerShort: 'Lớp 12A đồng đều hơn.',
+        explanationHtml: 'Độ lệch chuẩn càng nhỏ thì mức độ phân tán của dữ liệu quanh số trung bình càng thấp. Vì <span class="math-expr">s<sub>12A</sub> &lt; s<sub>12B</sub></span> nên điểm số của lớp <strong>12A</strong> tập trung sát điểm trung bình hơn, nghĩa là <strong>đồng đều hơn</strong>.',
+        envelopes: [
+          { label: 'PHONG BÌ A', points: 200, note: 'Thưởng +200 điểm — Vững vàng bứt phá!' },
+          { label: 'PHONG BÌ B', points: 300, note: 'Thưởng +300 điểm — Phần thưởng cao nhất!' },
+          { label: 'PHONG BÌ C', points: 100, note: 'Thưởng +100 điểm — An toàn là bạn!' }
+        ]
+      },
+      {
+        id: 6,
+        lotTag: 'LÔ 6',
+        name: 'ĐẤT ĐỎ NHƠN MỸ',
+        type: 'Lô may rủi',
+        typeKey: 'risky',
+        badgeColor: 'bg-amber-100 text-amber-900 border-amber-500',
+        startBid: 200,
+        minStep: 50,
+        reward: 0,
+        isSecretReward: false,
+        isRisky: true,
+        questionHtml: 'Xét mẫu số liệu ghép nhóm có bảng tần số: khi tăng kích thước mẫu đồng đều (nhân mọi tần số với cùng hệ số <span class="math-expr">k &gt; 0</span>) để giữ nguyên cấu trúc phân bố, <strong>phương sai</strong> của mẫu có thay đổi không?',
+        answerShort: 'KHÔNG ĐỔI (vì tần suất tương đối của các nhóm giữ nguyên).',
+        explanationHtml: 'Trong mẫu số liệu ghép nhóm, số trung bình và phương sai phụ thuộc vào <strong>tần suất tương đối</strong> <span class="math-expr">f<sub>i</sub> = n<sub>i</sub> / n</span> của từng nhóm. Khi mọi tần số <span class="math-expr">n<sub>i</sub></span> đều tăng <span class="math-expr">k</span> lần thì <span class="math-expr">f<sub>i</sub></span> không đổi, nên phương sai <strong>không đổi</strong>.',
+        envelopes: [
+          { label: 'PHONG BÌ 1', points: 150, note: 'Thưởng +150 điểm — Khởi sắc thuận lợi!' },
+          { label: 'PHONG BÌ 2', points: 350, note: 'Thưởng +350 điểm — Siêu thưởng may mắn!' },
+          { label: 'PHONG BÌ 3', points: 200, note: 'Thưởng +200 điểm — Chiến thắng chắc tay!' }
+        ]
+      },
+      {
+        id: 7,
+        lotTag: 'LÔ 7',
+        name: 'ĐỒI XANH NHƠN KHÁNH',
+        type: 'Lô đặc biệt',
+        typeKey: 'special',
+        badgeColor: 'bg-rose-100 text-rose-900 border-rose-400',
+        startBid: 200,
+        minStep: 50,
+        reward: 350,
+        isSecretReward: false,
+        isRisky: false,
+        questionHtml: 'Một mẫu số liệu có độ lệch chuẩn <span class="math-expr">s = 4</span>. Nếu <strong>cộng 5</strong> vào mỗi số liệu rồi <strong>nhân tất cả với 3</strong>, độ lệch chuẩn mới bằng bao nhiêu?',
+        answerShort: 'Độ lệch chuẩn mới s\' = 12',
+        explanationHtml: '• Cộng thêm <span class="math-expr">5</span> vào mỗi số liệu không làm đổi độ lệch chuẩn (<span class="math-expr">s<sub>1</sub> = 4</span>).<br>• Nhân tất cả với <span class="math-expr">3</span> làm độ lệch chuẩn gấp <span class="math-expr">3</span> lần: <span class="math-expr">s\' = 3 × 4 = 12</span>.'
+      },
+      {
+        id: 8,
+        lotTag: 'LÔ 8',
+        name: 'TRUNG TÂM BÌNH ĐỊNH',
+        type: 'Lô đặc biệt',
+        typeKey: 'special',
+        badgeColor: 'bg-rose-100 text-rose-900 border-rose-400',
+        startBid: 250,
+        minStep: 50,
+        reward: 400,
+        isSecretReward: false,
+        isRisky: false,
+        questionHtml: 'Cho mẫu số liệu gồm 5 giá trị có các độ lệch so với số trung bình <span class="math-expr">(x<sub>i</sub> − <span class="overbar">x</span>)</span> lần lượt là: <span class="inline-block bg-navy text-amberbrand px-3 py-1 rounded-lg font-extrabold tracking-wider">-2, -1, 0, 1, 2</span>.<br>Tính <strong>phương sai</strong> của mẫu số liệu này.',
+        answerShort: 'Phương sai s² = 2',
+        explanationHtml: 'Phương sai là trung bình cộng của bình phương các độ lệch so với số trung bình:<br><span class="math-expr">s² = [(-2)² + (-1)² + 0² + 1² + 2²] / 5 = (4 + 1 + 0 + 1 + 4) / 5 = 10 / 5 = 2</span>.'
+      }
+    ];
+
+    function createDefaultState() {
+      return {
+        currentScreen: 'cover', // 'cover' | 'rules' | 'steps' | 'sample' | 'menu' | 'lot-question' | 'lot-answer' | 'summary'
+        sampleAnswerVisible: false,
+        teams: [
+          { id: 0, name: 'Nhóm 1', score: 1000 },
+          { id: 1, name: 'Nhóm 2', score: 1000 },
+          { id: 2, name: 'Nhóm 3', score: 1000 },
+          { id: 3, name: 'Nhóm 4', score: 1000 },
+        ],
+        completedLots: {}, // { [lotId]: { status: 'won'|'lost', lotName, teamName, delta } }
+        activeLotId: 1,
+        auction: {
+          currentBid: 100,
+          leadingTeamId: null,
+          isLocked: false,
+          selectedEnvelopeIdx: null,
+          scoreApplied: false,
+        }
+      };
+    }
+
+    /**
+     * LƯU / KHÔI PHỤC TRẠNG THÁI TRÊN TRÌNH DUYỆT (localStorage)
+     */
+    function loadStateFromStorage() {
+      const fallback = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+
+        if (Array.isArray(parsed.teams) && parsed.teams.length === 4) {
+          fallback.teams = parsed.teams.map((t, i) => ({
+            id: i,
+            name: typeof t.name === 'string' && t.name.trim() ? t.name.trim() : `Nhóm ${i + 1}`,
+            score: typeof t.score === 'number' && !isNaN(t.score) ? t.score : 1000,
+          }));
+        }
+        if (parsed.completedLots && typeof parsed.completedLots === 'object') {
+          fallback.completedLots = parsed.completedLots;
+        }
+        if (typeof parsed.currentScreen === 'string') {
+          fallback.currentScreen = parsed.currentScreen;
+        }
+        if (typeof parsed.activeLotId === 'number') {
+          fallback.activeLotId = parsed.activeLotId;
+        }
+        if (parsed.auction && typeof parsed.auction === 'object') {
+          fallback.auction = { ...fallback.auction, ...parsed.auction };
+        }
+        return fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        const payload = {
+          currentScreen: state.currentScreen,
+          teams: state.teams,
+          completedLots: state.completedLots,
+          activeLotId: state.activeLotId,
+          auction: state.auction,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const badge = document.getElementById('save-indicator');
+        if (badge) {
+          badge.textContent = 'Đã lưu';
+          badge.classList.remove('opacity-50');
+        }
+      } catch (err) {
+        // Bỏ qua nếu trình duyệt chặn localStorage
+      }
+    }
+
+    const state = loadStateFromStorage();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderNavHighlight();
+      renderScreen();
+    });
+
+    /**
+     * ĐIỀU HƯỚNG CÁC MÀN HÌNH
+     */
+    function navigateTo(screen, lotId = null) {
+      state.currentScreen = screen;
+
+      if (screen === 'sample') {
+        state.sampleAnswerVisible = false;
+      }
+
+      if (screen === 'lot-question' && lotId !== null) {
+        const lot = LOTS_DATA.find(l => l.id === lotId);
+        state.activeLotId = lotId;
+        state.auction = {
+          currentBid: lot ? lot.startBid : 100,
+          leadingTeamId: null,
+          isLocked: false,
+          selectedEnvelopeIdx: null,
+          scoreApplied: false,
+        };
+      }
+
+      saveStateToStorage();
+      updateHeaderNavHighlight();
+      renderScreen();
+    }
+
+    function updateHeaderNavHighlight() {
+      const navIds = ['rules', 'steps', 'sample', 'menu', 'summary'];
+      navIds.forEach(id => {
+        const btn = document.getElementById('nav-' + id);
+        if (!btn) return;
+        const isActive = state.currentScreen === id || (id === 'menu' && (state.currentScreen === 'lot-question' || state.currentScreen === 'lot-answer'));
+        if (isActive) {
+          btn.classList.add('ring-2', 'ring-white');
+        } else {
+          btn.classList.remove('ring-2', 'ring-white');
+        }
+      });
+    }
+
+    /**
+     * BẢNG ĐIỂM 4 NHÓM TRỰC TIẾP (CHỈNH SỬA TÊN & CỘNG TRỪ ĐIỂM)
+     */
+    function renderScoreboard() {
+      const container = document.getElementById('teams-container');
+      if (!container) return;
+
+      const maxScore = Math.max(...state.teams.map(t => t.score));
+
+      container.innerHTML = state.teams.map((team, idx) => {
+        const isLeading = team.score === maxScore;
+        const isCurrentBidder = (state.currentScreen === 'lot-question' || state.currentScreen === 'lot-answer') && state.auction.leadingTeamId === idx;
+
+        return `
+          <div class="flex items-center justify-between bg-navy-light/95 px-3 py-1.5 rounded-xl border-2 ${isCurrentBidder ? 'border-amberbrand bg-amberbrand/15' : 'border-slate-700'} transition">
+            <div class="flex items-center gap-1.5 min-w-0">
+              ${isLeading ? '<span title="Đang dẫn đầu" class="text-amberbrand text-sm">👑</span>' : ''}
+              <input
+                type="text"
+                value="${escapeAttr(team.name)}"
+                onchange="renameTeam(${idx}, this.value)"
+                aria-label="Tên ${escapeAttr(team.name)}"
+                class="bg-transparent text-white font-bold text-sm sm:text-base w-20 sm:w-24 focus:outline-none focus:bg-navy px-1 rounded truncate"
+              />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustTeamScore(${idx}, -50)" title="Trừ 50 điểm" class="w-6 h-6 rounded-md bg-rose-600/85 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center transition">−</button>
+              <button onclick="openEditScoreModal(${idx})" title="Sửa điểm chính xác" class="font-title font-black text-base sm:text-lg text-amberbrand min-w-[56px] text-center hover:underline">
+                ${team.score}
+              </button>
+              <button onclick="adjustTeamScore(${idx}, 50)" title="Cộng 50 điểm" class="w-6 h-6 rounded-md bg-emerald-600/85 hover:bg-emerald-500 text-white font-black text-sm flex items-center justify-center transition">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renameTeam(idx, newName) {
+      const trimmed = newName.trim();
+      state.teams[idx].name = trimmed || `Nhóm ${idx + 1}`;
+      saveStateToStorage();
+      renderScoreboard();
+      if (state.currentScreen === 'lot-question' || state.currentScreen === 'lot-answer' || state.currentScreen === 'summary') {
+        renderScreen();
+      }
+    }
+
+    function adjustTeamScore(idx, delta) {
+      state.teams[idx].score += delta;
+      saveStateToStorage();
+      renderScoreboard();
+      showToast(`${state.teams[idx].name}: ${delta >= 0 ? '+' : ''}${delta} điểm (Tổng: ${state.teams[idx].score})`);
+      if (state.currentScreen === 'summary') {
+        renderScreen();
+      }
+    }
+
+    function openEditScoreModal(idx) {
+      const team = state.teams[idx];
+      const modal = document.getElementById('custom-modal');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      const actions = document.getElementById('modal-actions');
+
+      title.textContent = `Sửa điểm ${team.name}`;
+      body.innerHTML = `
+        <p class="text-slate-700 text-base mb-3">Nhập số điểm hiện tại của <strong>${escapeHtml(team.name)}</strong>:</p>
+        <input id="direct-score-input" type="number" step="10" value="${team.score}" class="w-full px-4 py-2.5 rounded-xl border-2 border-navy font-title font-black text-2xl text-navy focus:outline-none focus:border-amberbrand" />
+      `;
+      actions.innerHTML = `
+        <button onclick="closeCustomModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-navy font-bold text-base">
+          Hủy
+        </button>
+        <button onclick="saveDirectScore(${idx})" class="px-5 py-2.5 rounded-xl bg-amberbrand hover:bg-amberbrand-hover text-navy font-extrabold text-base">
+          Lưu điểm
+        </button>
+      `;
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        const inp = document.getElementById('direct-score-input');
+        if (inp) { inp.focus(); inp.select(); }
+      }, 30);
+    }
+
+    function saveDirectScore(idx) {
+      const inp = document.getElementById('direct-score-input');
+      const val = inp ? parseInt(inp.value, 10) : NaN;
+      if (isNaN(val)) {
+        showToast('Vui lòng nhập số điểm hợp lệ!');
+        return;
+      }
+      state.teams[idx].score = val;
+      saveStateToStorage();
+      closeCustomModal();
+      renderScoreboard();
+      if (state.currentScreen === 'summary') renderScreen();
+      showToast(`Đã cập nhật ${state.teams[idx].name}: ${val} điểm`);
+    }
+
+    /**
+     * RENDER MÀN HÌNH CHÍNH
+     */
+    function renderScreen() {
+      const stage = document.getElementById('main-stage');
+      if (!stage) return;
+
+      switch (state.currentScreen) {
+        case 'cover':
+          stage.innerHTML = renderCoverScreen();
+          break;
+        case 'rules':
+          stage.innerHTML = renderRulesScreen();
+          break;
+        case 'steps':
+          stage.innerHTML = renderStepsScreen();
+          break;
+        case 'sample':
+          stage.innerHTML = renderSampleScreen();
+          break;
+        case 'menu':
+          stage.innerHTML = renderMenuScreen();
+          break;
+        case 'lot-question':
+          stage.innerHTML = renderLotQuestionScreen();
+          break;
+        case 'lot-answer':
+          stage.innerHTML = renderLotAnswerScreen();
+          break;
+        case 'summary':
+          stage.innerHTML = renderSummaryScreen();
+          break;
+        default:
+          stage.innerHTML = renderCoverScreen();
+      }
+      renderScoreboard();
+    }
+
+    /**
+     * 1. MÀN HÌNH BÌA
+     */
+    function renderCoverScreen() {
+      return `
+        <div class="screen-fade flex flex-col items-center justify-center text-center max-w-5xl mx-auto py-4">
+          <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-amberbrand-light border-2 border-amberbrand text-navy font-extrabold text-base sm:text-lg mb-6 shadow-xs">
+            <span>🎓 TOÁN LỚP 12 • PHƯƠNG SAI &amp; ĐỘ LỆCH CHUẨN</span>
+          </div>
+
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-navy text-amberbrand flex items-center justify-center shadow-xl border-4 border-amberbrand mb-6">
+            <svg class="w-14 h-14 sm:w-16 sm:h-16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+            </svg>
+          </div>
+
+          <h1 class="font-title font-black text-3xl sm:text-5xl md:text-6xl text-navy leading-tight tracking-tight mb-4">
+            ĐẤU GIÁ TOÁN 12:<br />
+            <span class="text-amberbrand-hover">PHƯƠNG SAI &amp; ĐỘ LỆCH CHUẨN</span>
+          </h1>
+
+          <p class="text-slate-700 text-lg sm:text-2xl font-semibold max-w-3xl mb-8 leading-relaxed">
+            Trò chơi cho <strong>4 nhóm</strong> • <strong>8 lô thử thách</strong> • Mỗi nhóm khởi đầu <strong>1.000 điểm</strong>
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <button onclick="navigateTo('rules')" class="btn-pop px-8 sm:px-10 py-4 sm:py-5 rounded-2xl bg-amberbrand hover:bg-amberbrand-hover text-navy font-title font-black text-xl sm:text-2xl shadow-lg border-2 border-navy flex items-center gap-3">
+              <span>BẮT ĐẦU TRÒ CHƠI</span>
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+            <button onclick="navigateTo('menu')" class="btn-pop px-6 sm:px-8 py-4 sm:py-5 rounded-2xl bg-navy hover:bg-navy-light text-white font-title font-bold text-lg sm:text-xl shadow-md">
+              Vào thẳng Menu 8 Lô
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 2. MÀN HÌNH LUẬT CHƠI
+     */
+    function renderRulesScreen() {
+      const items = [
+        {
+          icon: '👥',
+          title: '4 Nhóm Cùng Tham Gia',
+          desc: '4 nhóm cùng tham gia, mỗi nhóm có <strong>quỹ điểm riêng</strong> (mặc định <strong>1.000 điểm</strong>).'
+        },
+        {
+          icon: '🔨',
+          title: 'Quyền Trả Lời Lô',
+          desc: 'Đội thắng đấu giá (sau bước giá tối thiểu <strong>50 điểm</strong> và đếm <strong>"Một – Hai – Ba, Chốt!"</strong>) được quyền trả lời lô.'
+        },
+        {
+          icon: '⚖️',
+          title: 'Thưởng & Phạt Rõ Ràng',
+          desc: 'Trả lời <strong>đúng</strong>: nhận thưởng của lô. Trả lời <strong>sai</strong>: mất số điểm đã đặt.'
+        },
+        {
+          icon: '🏆',
+          title: 'Đích Đến Vô Địch',
+          desc: 'Hết <strong>8 lô</strong>, đội nhiều điểm nhất <strong>vô địch</strong>.'
+        }
+      ];
+
+      return `
+        <div class="screen-fade max-w-6xl mx-auto w-full flex flex-col justify-between gap-6">
+          <div class="text-center">
+            <span class="inline-block px-4 py-1 rounded-full bg-navy text-amberbrand font-bold text-sm uppercase tracking-wider mb-2">Quy định trò chơi</span>
+            <h2 class="font-title font-black text-3xl sm:text-5xl text-navy">LUẬT CHƠI</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            ${items.map(it => `
+              <div class="bg-white rounded-2xl p-5 sm:p-6 border-2 border-slate-200 shadow-md flex items-start gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-amberbrand-light border-2 border-amberbrand flex items-center justify-center text-3xl shrink-0">
+                  ${it.icon}
+                </div>
+                <div>
+                  <h3 class="font-title font-extrabold text-xl sm:text-2xl text-navy mb-1.5">${it.title}</h3>
+                  <p class="text-slate-700 text-base sm:text-xl leading-relaxed">${it.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button onclick="navigateTo('steps')" class="btn-pop px-8 py-3.5 rounded-xl bg-amberbrand hover:bg-amberbrand-hover text-navy font-title font-extrabold text-lg sm:text-xl shadow-md">
+              Cách chơi từng bước →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 3. MÀN HÌNH CÁCH CHƠI TỪNG BƯỚC (1 -> 5)
+     */
+    function renderStepsScreen() {
+      const steps = [
+        { num: '1', title: 'Chọn một lô', text: 'Mở Menu 8 lô đấu giá và chọn lô đất thử thách tiếp theo.' },
+        { num: '2', title: 'Giáo viên công bố giá', text: 'Công bố loại lô, giá khởi điểm và bước giá tối thiểu 50 điểm.' },
+        { num: '3', title: 'Các nhóm đấu giá', text: 'Các nhóm nâng giá (mỗi lần +50 điểm) và chốt khi hô "Một – Hai – Ba, Chốt!"' },
+        { num: '4', title: 'Đội thắng trả lời', text: 'Đội thắng đấu giá trình bày đáp án phương sai / độ lệch chuẩn.' },
+        { num: '5', title: 'Cộng hoặc trừ điểm', text: 'Mở trang Đáp án: đúng cộng thưởng, sai trừ số điểm đã đặt.' }
+      ];
+
+      return `
+        <div class="screen-fade max-w-6xl mx-auto w-full flex flex-col justify-between gap-6">
+          <div class="text-center">
+            <span class="inline-block px-4 py-1 rounded-full bg-amberbrand-light text-navy font-extrabold text-sm uppercase tracking-wider mb-2">5 bước thực hiện</span>
+            <h2 class="font-title font-black text-3xl sm:text-5xl text-navy">CÁCH CHƠI TỪNG BƯỚC</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            ${steps.map(s => `
+              <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-md flex flex-col justify-between">
+                <div>
+                  <div class="w-12 h-12 rounded-2xl bg-navy text-amberbrand font-title font-black text-2xl flex items-center justify-center mb-3">
+                    ${s.num}
+                  </div>
+                  <h3 class="font-title font-extrabold text-lg sm:text-xl text-navy mb-2">${s.title}</h3>
+                  <p class="text-slate-700 text-base leading-relaxed">${s.text}</p>
+                </div>
+                <div class="h-1.5 w-full bg-amberbrand rounded-full mt-4"></div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-3 pt-1">
+            <button onclick="navigateTo('rules')" class="btn-pop px-6 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-navy font-bold text-lg">
+              ← Luật chơi
+            </button>
+            <button onclick="navigateTo('sample')" class="btn-pop px-8 py-3.5 rounded-xl bg-amberbrand hover:bg-amberbrand-hover text-navy font-title font-extrabold text-lg sm:text-xl shadow-md">
+              Chơi thử mẫu →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 4. CHƠI THỬ — CÂU HỎI KHỞI ĐỘNG
+     */
+    function renderSampleScreen() {
+      return `
+        <div class="screen-fade max-w-5xl mx-auto w-full flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-title font-black text-2xl sm:text-4xl text-navy">
+              CHƠI THỬ — CÂU HỎI KHỞI ĐỘNG
+            </h2>
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-extrabold">
+              <span class="px-3.5 py-1.5 rounded-xl bg-navy text-amberbrand">KHỞI ĐIỂM 100</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-slate-200 text-navy">BƯỚC GIÁ 50</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-amberbrand text-navy">KHÔNG TÍNH ĐIỂM THẬT</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-navy shadow-lg">
+            <p class="text-slate-800 text-xl sm:text-2xl md:text-3xl leading-relaxed mb-4">
+              Mẫu số liệu: <span class="inline-block bg-navy text-amberbrand font-extrabold px-4 py-1 rounded-xl mx-1 tracking-wider">2, 4, 6, 8</span><br />
+              Số trung bình <span class="math-expr text-navy"><span class="overbar">x</span> = 5</span>.
+            </p>
+            <p class="text-slate-900 text-xl sm:text-2xl md:text-3xl font-extrabold">
+              Tính phương sai <span class="math-expr text-amberbrand-hover">s²</span> và độ lệch chuẩn <span class="math-expr text-amberbrand-hover">s</span>.
+            </p>
+
+            <div class="mt-6">
+              ${!state.sampleAnswerVisible ? `
+                <button onclick="state.sampleAnswerVisible = true; renderScreen();" class="btn-pop px-6 py-3.5 rounded-xl bg-navy hover:bg-navy-light text-amberbrand font-title font-extrabold text-lg sm:text-xl">
+                  👁️ Xem lời giải (s² = 5, s = √5 ≈ 2,24)
+                </button>
+              ` : `
+                <div class="screen-fade bg-amberbrand-light border-2 border-amberbrand rounded-2xl p-5 sm:p-6">
+                  <div class="font-title font-black text-2xl sm:text-3xl text-navy mb-2">
+                    ✅ s² = 5 • s = √5 ≈ 2,24
+                  </div>
+                  <div class="text-slate-800 text-lg sm:text-xl leading-relaxed">
+                    • Phương sai: <span class="math-expr">s² = [(2−5)² + (4−5)² + (6−5)² + (8−5)²] / 4 = (9 + 1 + 1 + 9) / 4 = 20 / 4 = 5</span>.<br />
+                    • Độ lệch chuẩn: <span class="math-expr">s = √s² = √5 ≈ 2,24</span>.
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <button onclick="navigateTo('steps')" class="btn-pop px-6 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-navy font-bold text-lg">
+              ← Cách chơi
+            </button>
+            <button onclick="navigateTo('menu')" class="btn-pop px-8 py-4 rounded-2xl bg-amberbrand hover:bg-amberbrand-hover text-navy font-title font-black text-xl sm:text-2xl shadow-lg border-2 border-navy">
+              VÀO MENU 8 LÔ ĐẤU GIÁ →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 5. MENU 8 LÔ ĐẤU GIÁ (ĐÚNG TÊN 8 LÔ ĐỊA DANH)
+     */
+    function renderMenuScreen() {
+      const completedCount = Object.keys(state.completedLots).length;
+
+      return `
+        <div class="screen-fade max-w-6xl mx-auto w-full flex flex-col justify-between gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-title font-black text-2xl sm:text-4xl md:text-5xl text-navy">MENU 8 LÔ ĐẤU GIÁ</h2>
+              <p class="text-slate-600 text-sm sm:text-lg font-medium mt-0.5">
+                Chọn 1 trong 8 lô địa danh để mở câu hỏi (Đã hoàn thành: <strong>${completedCount}/8</strong> lô)
+              </p>
+            </div>
+            <button onclick="navigateTo('summary')" class="btn-pop px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-title font-extrabold text-base sm:text-lg shadow-md self-start sm:self-auto">
+              🏆 Tổng kết &amp; Trao giải
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            ${LOTS_DATA.map(lot => {
+              const rec = state.completedLots[lot.id];
+              const isDone = Boolean(rec);
+
+              let icon = '📘';
+              if (lot.typeKey === 'secret') icon = '🔮';
+              if (lot.typeKey === 'risky') icon = '✉️';
+              if (lot.typeKey === 'special') icon = '⭐';
+
+              const rewardText = lot.isRisky
+                ? 'Mở 1 trong 3 phong bì'
+                : (lot.isSecretReward ? `Thưởng bí mật +${lot.reward}` : `Thưởng +${lot.reward}`);
+
+              return `
+                <button
+                  onclick="navigateTo('lot-question', ${lot.id})"
+                  class="btn-pop text-left rounded-2xl p-4 sm:p-5 border-3 transition flex flex-col justify-between min-h-[185px] ${isDone ? 'bg-slate-100 border-slate-400 opacity-90' : 'bg-white border-navy shadow-md hover:border-amberbrand'}"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-1.5 mb-2">
+                      <span class="px-2.5 py-0.5 rounded-md bg-navy text-amberbrand font-title font-black text-xs tracking-wider">${lot.lotTag}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${lot.badgeColor}">
+                        ${icon} ${lot.type}
+                      </span>
+                    </div>
+
+                    <h3 class="font-title font-black text-lg sm:text-xl text-navy leading-snug mb-2">
+                      ${lot.lotTag} — ${lot.name}
+                    </h3>
+                  </div>
+
+                  <div class="space-y-1 text-sm sm:text-base font-semibold text-slate-700 border-t border-slate-200 pt-2">
+                    <div>Khởi điểm: <strong class="text-navy">${lot.startBid}</strong> • Bước giá: <strong class="text-navy">${lot.minStep}</strong></div>
+                    <div class="font-extrabold text-amberbrand-hover">${rewardText}</div>
+                  </div>
+
+                  <div class="mt-2 pt-1.5 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm font-extrabold">
+                    ${isDone
+                      ? `<span class="${rec.delta >= 0 ? 'text-emerald-700' : 'text-rose-700'}">✔ ${rec.teamName}: ${rec.delta >= 0 ? '+' : ''}${rec.delta} điểm</span>`
+                      : `<span class="text-navy">Mở câu hỏi →</span>`
+                    }
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 6A. MÀN HÌNH CÂU HỎI + ĐIỀU KHIỂN ĐẤU GIÁ
+     */
+    function renderLotQuestionScreen() {
+      const lot = LOTS_DATA.find(l => l.id === state.activeLotId) || LOTS_DATA[0];
+      const leadingTeam = state.auction.leadingTeamId !== null ? state.teams[state.auction.leadingTeamId] : null;
+
+      return `
+        <div class="screen-fade max-w-6xl mx-auto w-full flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="navigateTo('menu')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-navy font-bold text-sm sm:text-base">
+                ← Menu 8 Lô
+              </button>
+              <span class="px-3 py-1 rounded-lg bg-navy text-amberbrand font-title font-black text-sm sm:text-base">${lot.lotTag}</span>
+              <h2 class="font-title font-black text-xl sm:text-3xl md:text-4xl text-navy">${lot.name}</h2>
+              <span class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold border-2 ${lot.badgeColor}">
+                ${lot.type}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-base font-extrabold">
+              <span class="px-3.5 py-1.5 rounded-xl bg-white border-2 border-navy text-navy">
+                Khởi điểm: <span class="text-amberbrand-hover">${lot.startBid}</span>
+              </span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-white border-2 border-navy text-navy">
+                Bước giá: <span class="text-amberbrand-hover">+${lot.minStep}</span>
+              </span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-navy text-amberbrand">
+                ${lot.isRisky ? 'Mở 1 trong 3 phong bì' : (lot.isSecretReward ? `Thưởng bí mật +${lot.reward}` : `Thưởng +${lot.reward}`)}
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <!-- Câu hỏi (7 cột) -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border-4 border-navy shadow-lg flex flex-col justify-between">
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+                  Câu hỏi đấu giá
+                </div>
+                <div class="text-slate-900 text-xl sm:text-2xl md:text-[28px] leading-relaxed font-medium">
+                  ${lot.questionHtml}
+                </div>
+              </div>
+
+              ${state.auction.isLocked ? `
+                <div class="mt-6 inline-flex flex-wrap items-center gap-2.5 self-start px-5 py-2.5 rounded-2xl border-4 border-rose-600 bg-rose-50 text-rose-700 font-title font-black text-lg sm:text-2xl stamp-animate">
+                  <span>🔨 MỘT – HAI – BA, CHỐT!</span>
+                  <span class="text-base sm:text-lg font-extrabold text-navy">
+                    (${leadingTeam ? escapeHtml(leadingTeam.name) : 'Chưa chọn nhóm'} • ${state.auction.currentBid} điểm)
+                  </span>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Điều khiển đấu giá (5 cột) -->
+            <div class="lg:col-span-5 bg-navy text-white rounded-3xl p-5 sm:p-6 border-4 border-amberbrand shadow-xl flex flex-col justify-between gap-4">
+              <div class="bg-navy-dark rounded-2xl p-4 border border-slate-700 text-center">
+                <div class="text-xs sm:text-sm uppercase tracking-wider text-slate-300 font-bold">Mức giá hiện tại</div>
+                <div class="font-title font-black text-4xl sm:text-5xl text-amberbrand my-1">
+                  ${state.auction.currentBid} <span class="text-xl font-bold text-white">điểm</span>
+                </div>
+                <div class="text-sm sm:text-base font-bold text-emerald-400">
+                  ${leadingTeam ? `Nhóm đang trả giá: ${escapeHtml(leadingTeam.name)}` : 'Chọn nhóm trả giá bên dưới'}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-slate-300 mb-2">Chọn nhóm trả giá:</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${state.teams.map((t, idx) => {
+                    const active = state.auction.leadingTeamId === idx;
+                    return `
+                      <button
+                        onclick="selectBiddingTeam(${idx})"
+                        ${state.auction.isLocked ? 'disabled' : ''}
+                        class="btn-pop py-2.5 px-3 rounded-xl font-extrabold text-base sm:text-lg border-2 transition ${active ? 'bg-amberbrand text-navy border-white' : 'bg-navy-light text-white border-slate-600 hover:border-amberbrand'} disabled:opacity-50"
+                      >
+                        ${escapeHtml(t.name)} ${active ? '★' : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="flex items-center justify-between gap-2 mt-2.5">
+                  <button
+                    onclick="changeBid(-50)"
+                    ${state.auction.isLocked ? 'disabled' : ''}
+                    class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm sm:text-base disabled:opacity-50"
+                  >
+                    −50
+                  </button>
+                  <button
+                    onclick="changeBid(50)"
+                    ${state.auction.isLocked ? 'disabled' : ''}
+                    class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-title font-extrabold text-base sm:text-lg disabled:opacity-50"
+                  >
+                    +50 NÂNG GIÁ
+                  </button>
+                  <button
+                    onclick="changeBid(100)"
+                    ${state.auction.isLocked ? 'disabled' : ''}
+                    class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base disabled:opacity-50"
+                  >
+                    +100
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button
+                  onclick="toggleLockBid()"
+                  class="btn-pop py-3.5 px-3 rounded-xl font-title font-black text-base sm:text-lg border-2 ${state.auction.isLocked ? 'bg-slate-700 text-slate-300 border-slate-500' : 'bg-rose-600 hover:bg-rose-500 text-white border-white shadow-lg'}"
+                >
+                  ${state.auction.isLocked ? 'Mở khóa chốt' : '🔨 CHỐT GIÁ'}
+                </button>
+                <button
+                  onclick="navigateTo('lot-answer')"
+                  class="btn-pop py-3.5 px-3 rounded-xl bg-amberbrand hover:bg-amberbrand-hover text-navy font-title font-black text-base sm:text-lg border-2 border-white shadow-lg"
+                >
+                  Đáp án →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectBiddingTeam(teamIdx) {
+      if (state.auction.isLocked) return;
+      const lot = LOTS_DATA.find(l => l.id === state.activeLotId);
+      if (state.auction.leadingTeamId === null) {
+        state.auction.leadingTeamId = teamIdx;
+        state.auction.currentBid = lot ? lot.startBid : 100;
+      } else {
+        state.auction.leadingTeamId = teamIdx;
+        state.auction.currentBid += lot ? lot.minStep : 50;
+      }
+      saveStateToStorage();
+      renderScreen();
+    }
+
+    function changeBid(delta) {
+      if (state.auction.isLocked) return;
+      const lot = LOTS_DATA.find(l => l.id === state.activeLotId);
+      const minBid = lot ? lot.startBid : 100;
+      const next = state.auction.currentBid + delta;
+      if (next >= minBid) {
+        state.auction.currentBid = next;
+        saveStateToStorage();
+        renderScreen();
+      } else {
+        showToast(`Giá không thấp hơn mức khởi điểm (${minBid})!`);
+      }
+    }
+
+    function toggleLockBid() {
+      if (!state.auction.isLocked && state.auction.leadingTeamId === null) {
+        showToast('Hãy chọn nhóm thắng đấu giá trước khi chốt!');
+        return;
+      }
+      state.auction.isLocked = !state.auction.isLocked;
+      if (state.auction.isLocked) {
+        showToast(`🔨 Một – Hai – Ba, Chốt! ${state.teams[state.auction.leadingTeamId].name} (${state.auction.currentBid} điểm)`);
+      }
+      saveStateToStorage();
+      renderScreen();
+    }
+
+    /**
+     * 6B. MÀN HÌNH ĐÁP ÁN + LỜI GIẢI + MỞ 3 PHONG BÌ (LÔ 5 & LÔ 6) + NÚT VỀ MENU
+     */
+    function renderLotAnswerScreen() {
+      const lot = LOTS_DATA.find(l => l.id === state.activeLotId) || LOTS_DATA[0];
+      const winnerTeam = state.auction.leadingTeamId !== null ? state.teams[state.auction.leadingTeamId] : null;
+
+      let rewardPoints = lot.reward;
+      if (lot.isRisky && state.auction.selectedEnvelopeIdx !== null) {
+        rewardPoints = lot.envelopes[state.auction.selectedEnvelopeIdx].points;
+      }
+
+      return `
+        <div class="screen-fade max-w-6xl mx-auto w-full flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="navigateTo('lot-question', ${lot.id})" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-navy font-bold text-sm sm:text-base">
+                ← Câu hỏi
+              </button>
+              <span class="px-3 py-1 rounded-lg bg-navy text-amberbrand font-title font-black text-sm sm:text-base">${lot.lotTag}</span>
+              <h2 class="font-title font-black text-xl sm:text-3xl md:text-4xl text-navy">
+                ĐÁP ÁN — ${lot.name}
+              </h2>
+            </div>
+
+            <button onclick="navigateTo('menu')" class="btn-pop px-6 py-3 rounded-xl bg-navy hover:bg-navy-light text-amberbrand font-title font-extrabold text-lg sm:text-xl border-2 border-amberbrand shadow-md">
+              VỀ MENU ↩
+            </button>
+          </div>
+
+          <!-- Đáp án & Lời giải chi tiết -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border-4 border-emerald-600 shadow-lg">
+            <div class="inline-block px-3.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm uppercase mb-2">
+              ✅ Đáp án &amp; Lời giải chi tiết
+            </div>
+            <div class="font-title font-black text-2xl sm:text-3xl text-navy mb-3">
+              ${lot.answerShort}
+            </div>
+            <div class="text-slate-800 text-lg sm:text-xl leading-relaxed border-t border-slate-200 pt-3">
+              ${lot.explanationHtml}
+            </div>
+          </div>
+
+          <!-- Mở 1 trong 3 phong bì cho Lô 5 & Lô 6 -->
+          ${lot.isRisky ? `
+            <div class="bg-amberbrand-light rounded-3xl p-5 sm:p-6 border-3 border-amberbrand">
+              <div class="font-title font-extrabold text-xl sm:text-2xl text-navy mb-1">
+                ✉️ CHỌN 1 TRONG 3 PHONG BÌ (LÔ MAY RỦI)
+              </div>
+              <p class="text-slate-700 text-base sm:text-lg mb-4">
+                Bấm vào 1 phong bì để mở điểm thưởng nếu đội trả lời đúng:
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                ${lot.envelopes.map((env, idx) => {
+                  const isOpened = state.auction.selectedEnvelopeIdx === idx;
+                  const anyOpened = state.auction.selectedEnvelopeIdx !== null;
+                  return `
+                    <button
+                      onclick="openEnvelope(${idx})"
+                      class="btn-pop rounded-2xl p-5 border-3 text-center transition ${isOpened ? 'bg-navy text-white border-amberbrand envelope-open shadow-xl' : (anyOpened ? 'bg-white/70 text-slate-500 border-slate-300' : 'bg-white hover:bg-amber-50 text-navy border-navy shadow-md')}"
+                    >
+                      <div class="text-3xl mb-1">${isOpened ? '🎉' : '✉️'}</div>
+                      <div class="font-title font-black text-xl sm:text-2xl">${env.label}</div>
+                      ${isOpened ? `
+                        <div class="mt-2 font-title font-black text-2xl sm:text-3xl text-amberbrand">+${env.points} ĐIỂM</div>
+                        <div class="text-sm text-slate-200 mt-1">${env.note}</div>
+                      ` : `
+                        <div class="text-sm font-bold mt-1 ${anyOpened ? 'text-slate-400' : 'text-amberbrand-hover'}">
+                          ${anyOpened ? 'Đã chọn phong bì khác' : 'Bấm để mở phong bì'}
+                        </div>
+                      `}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Cộng thưởng / Trừ điểm đặt cược -->
+          <div class="bg-navy text-white rounded-3xl p-5 sm:p-6 border-4 border-amberbrand flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="text-center lg:text-left">
+              <div class="text-xs sm:text-sm uppercase tracking-wider text-slate-300 font-bold">Tính điểm lượt đấu giá</div>
+              ${winnerTeam ? `
+                <div class="text-lg sm:text-2xl font-extrabold mt-0.5">
+                  Đội thắng đấu giá: <span class="text-amberbrand">${escapeHtml(winnerTeam.name)}</span>
+                  • Điểm đã đặt: <span class="text-rose-400">${state.auction.currentBid}</span>
+                  • Thưởng: <span class="text-emerald-400">${lot.isRisky && state.auction.selectedEnvelopeIdx === null ? 'Chưa mở phong bì' : '+' + rewardPoints}</span>
+                </div>
+              ` : `
+                <div class="text-lg sm:text-xl font-bold text-amberbrand mt-0.5">
+                  Chưa chọn đội thắng đấu giá (có thể cộng/trừ điểm trực tiếp trên thanh điểm ở dưới).
+                </div>
+              `}
+            </div>
+
+            ${winnerTeam ? `
+              <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+                <button
+                  onclick="applyAnswerResult(true)"
+                  ${state.auction.scoreApplied || (lot.isRisky && state.auction.selectedEnvelopeIdx === null) ? 'disabled' : ''}
+                  class="btn-pop px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-45 text-white font-title font-extrabold text-base sm:text-lg shadow-md"
+                >
+                  ✅ ĐÚNG (+${lot.isRisky && state.auction.selectedEnvelopeIdx === null ? '?' : rewardPoints} điểm)
+                </button>
+                <button
+                  onclick="applyAnswerResult(false)"
+                  ${state.auction.scoreApplied ? 'disabled' : ''}
+                  class="btn-pop px-6 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-45 text-white font-title font-extrabold text-base sm:text-lg shadow-md"
+                >
+                  ❌ SAI (−${state.auction.currentBid} điểm)
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function openEnvelope(idx) {
+      if (state.auction.scoreApplied) {
+        showToast('Lô này đã tính điểm xong!');
+        return;
+      }
+      state.auction.selectedEnvelopeIdx = idx;
+      saveStateToStorage();
+      renderScreen();
+    }
+
+    function applyAnswerResult(isCorrect) {
+      if (state.auction.scoreApplied) return;
+      const lot = LOTS_DATA.find(l => l.id === state.activeLotId);
+      const teamIdx = state.auction.leadingTeamId;
+      if (!lot || teamIdx === null) return;
+
+      const delta = isCorrect
+        ? (lot.isRisky ? lot.envelopes[state.auction.selectedEnvelopeIdx].points : lot.reward)
+        : -state.auction.currentBid;
+
+      state.teams[teamIdx].score += delta;
+      state.auction.scoreApplied = true;
+      state.completedLots[lot.id] = {
+        status: isCorrect ? 'won' : 'lost',
+        lotName: `${lot.lotTag} — ${lot.name}`,
+        teamName: state.teams[teamIdx].name,
+        delta
+      };
+
+      saveStateToStorage();
+      renderScoreboard();
+      renderScreen();
+      showToast(`${state.teams[teamIdx].name}: ${delta >= 0 ? '+' : ''}${delta} điểm!`);
+    }
+
+    /**
+     * 7. MÀN HÌNH TỔNG KẾT & TRAO GIẢI
+     */
+    function renderSummaryScreen() {
+      const ranked = [...state.teams].sort((a, b) => b.score - a.score);
+      const topScore = ranked[0].score;
+      const champions = ranked.filter(t => t.score === topScore);
+      const history = Object.entries(state.completedLots);
+
+      return `
+        <div class="screen-fade max-w-6xl mx-auto w-full flex flex-col gap-5">
+          <div class="text-center">
+            <span class="inline-block px-4 py-1 rounded-full bg-amberbrand-light text-navy font-extrabold text-sm uppercase tracking-wider mb-1">
+              Kết quả chung cuộc
+            </span>
+            <h2 class="font-title font-black text-3xl sm:text-5xl text-navy">
+              TỔNG KẾT &amp; TRAO GIẢI
+            </h2>
+          </div>
+
+          <div class="bg-navy text-white rounded-3xl p-6 sm:p-7 border-4 border-amberbrand shadow-xl text-center">
+            <div class="text-4xl sm:text-5xl mb-2">🏆</div>
+            <div class="text-sm sm:text-base uppercase tracking-widest text-amberbrand font-bold">Đội Vô Địch</div>
+            <div class="font-title font-black text-3xl sm:text-5xl text-white mt-1">
+              ${champions.map(c => escapeHtml(c.name)).join(' &amp; ')} — <span class="text-amberbrand">${topScore} điểm</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 border-2 border-navy shadow-md">
+              <h3 class="font-title font-extrabold text-xl sm:text-2xl text-navy mb-3">Bảng xếp hạng điểm 4 nhóm</h3>
+              <div class="space-y-2.5">
+                ${ranked.map((team, idx) => {
+                  const origIdx = state.teams.findIndex(t => t.id === team.id);
+                  const medals = ['🥇', '🥈', '🥉', '🎖️'];
+                  return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl border-2 ${idx === 0 ? 'bg-amberbrand-light border-amberbrand' : 'bg-slate-50 border-slate-200'}">
+                      <div class="flex items-center gap-3">
+                        <span class="text-2xl">${medals[idx]}</span>
+                        <span class="font-title font-extrabold text-lg sm:text-xl text-navy">Hạng ${idx + 1}: ${escapeHtml(team.name)}</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button onclick="adjustTeamScore(${origIdx}, -50)" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black">−</button>
+                        <button onclick="openEditScoreModal(${origIdx})" class="font-title font-black text-xl sm:text-2xl text-navy px-2 hover:underline">${team.score} điểm</button>
+                        <button onclick="adjustTeamScore(${origIdx}, 50)" class="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black">+</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 border-2 border-navy shadow-md flex flex-col justify-between gap-4">
+              <div>
+                <h3 class="font-title font-extrabold text-xl sm:text-2xl text-navy mb-3">Các lô đã đấu giá (${history.length}/8)</h3>
+                ${history.length === 0 ? `
+                  <p class="text-slate-500 text-base italic">Chưa có lô nào được chốt điểm.</p>
+                ` : `
+                  <div class="max-h-48 overflow-y-auto space-y-1.5 pr-1">
+                    ${history.map(([, rec]) => `
+                      <div class="flex items-center justify-between text-sm sm:text-base bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                        <span class="font-bold text-navy">${escapeHtml(rec.lotName)}</span>
+                        <span class="font-extrabold ${rec.delta >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+                          ${escapeHtml(rec.teamName)} (${rec.delta >= 0 ? '+' : ''}${rec.delta})
+                        </span>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-3 border-t border-slate-200">
+                <button onclick="navigateTo('menu')" class="btn-pop flex-1 py-3 px-4 rounded-xl bg-navy text-white font-bold text-base">
+                  ← Menu 8 Lô
+                </button>
+                <button onclick="openResetModal()" class="btn-pop flex-1 py-3 px-4 rounded-xl bg-amberbrand hover:bg-amberbrand-hover text-navy font-title font-extrabold text-base">
+                  🔄 Chơi lại
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ĐẶT LẠI TRÒ CHƠI & TOAST & TOÀN MÀN HÌNH
+     */
+    function openResetModal() {
+      const modal = document.getElementById('custom-modal');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      const actions = document.getElementById('modal-actions');
+
+      title.textContent = 'Đặt lại trò chơi?';
+      body.textContent = 'Điểm 4 nhóm sẽ về 1.000 điểm và trạng thái 8 lô sẽ được xóa để chơi lại từ đầu.';
+      actions.innerHTML = `
+        <button onclick="closeCustomModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-navy font-bold text-base">
+          Hủy
+        </button>
+        <button onclick="confirmResetGame()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-base">
+          Đặt lại ngay
+        </button>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closeCustomModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function confirmResetGame() {
+      const fresh = createDefaultState();
+      state.currentScreen = 'cover';
+      state.sampleAnswerVisible = false;
+      state.teams = fresh.teams;
+      state.completedLots = {};
+      state.activeLotId = 1;
+      state.auction = fresh.auction;
+
+      saveStateToStorage();
+      closeCustomModal();
+      updateHeaderNavHighlight();
+      renderScreen();
+      showToast('Đã đặt lại toàn bộ trò chơi!');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const content = document.getElementById('toast-content');
+      if (!banner || !content) return;
+      content.textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2600);
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (e) {
+        showToast('Nhấn F11 để bật/tắt toàn màn hình.');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
