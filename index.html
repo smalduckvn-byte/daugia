@@ -611,13 +611,6 @@
                   NHẬP ĐIỂM TỪ VÒNG 1 &amp; MỞ SÀN ĐẤU GIÁ
                 </h1>
               </div>
-
-              <button
-                onclick="applySamplePoints()"
-                class="btn-pop px-5 py-3 rounded-2xl bg-navy-light hover:bg-slate-700 text-amberbrand border-2 border-amberbrand font-title font-extrabold text-sm sm:text-base shrink-0 self-start lg:self-center"
-              >
-                ⚡ Dùng điểm mẫu (1450 • 1200 • 1600 • 1150)
-              </button>
             </div>
 
             <!-- Quy tắc vàng -->
@@ -676,7 +669,7 @@
           <!-- Nút chuyển sang Sàn Đấu Giá 8 Lô Đất -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div class="text-sm sm:text-base font-semibold text-slate-600">
-              ${hasSoldAny ? '⚠️ Lưu ý: Một số lô đất đã có chủ sở hữu. Bấm "Làm mới Vòng 2" ở góc dưới nếu muốn xóa Sổ Đỏ cũ.' : '💡 Mẹo: Giáo viên có thể nhập đúng điểm tổng kết từ Vòng 1 hoặc bấm "Dùng điểm mẫu" để chạy thử ngay.'}
+              ${hasSoldAny ? '⚠️ Lưu ý: Một số lô đất đã có chủ sở hữu. Bấm "Làm mới Vòng 2" ở góc dưới nếu muốn xóa Sổ Đỏ cũ.' : '💡 Mẹo: Giáo viên nhập trực tiếp số điểm tổng kết từ Vòng 1 của từng nhóm trước khi vào sàn đấu giá.'}
             </div>
             <button
               onclick="navigateTo('market')"
@@ -704,15 +697,6 @@
     function adjustSetupPoints(idx, delta) {
       state.teams[idx].points = Math.max(0, state.teams[idx].points + delta);
       renderScreen();
-    }
-
-    function applySamplePoints() {
-      const samples = [1450, 1200, 1600, 1150];
-      state.teams.forEach((t, i) => {
-        t.points = samples[i];
-      });
-      renderScreen();
-      showToast('⚡ Đã nạp điểm mẫu Vòng 1: 1450 • 1200 • 1600 • 1150!');
     }
 
     /**
@@ -1183,7 +1167,7 @@
     }
 
     /**
-     * MÀN HÌNH TỔNG KẾT & TRAO GIẢI (LẤY CẢM HỨNG TRỰC TIẾP TỪ KHUNG HÌNH CUỐI VIDEO)
+     * MÀN HÌNH TỔNG KẾT & TRAO GIẢI
      */
     function renderSummaryScreen() {
       // Xếp hạng 4 nhóm theo Tổng giá trị tiền (Tỷ đồng); nếu bằng tiền thì xét điểm quỹ còn dư
@@ -1202,14 +1186,14 @@
 
       return `
         <div class="screen-fade max-w-6xl mx-auto w-full flex flex-col gap-5">
-          <!-- Khung vinh danh đồng bộ 100% khung hình cuối video -->
+          <!-- Khung vinh danh -->
           <div class="bg-navy text-white rounded-3xl p-6 sm:p-8 border-4 border-amberbrand shadow-2xl text-center relative overflow-hidden">
             <div class="inline-block w-16 h-1.5 bg-amberbrand rounded-full mb-3"></div>
             <h2 class="font-title font-black text-2xl sm:text-4xl text-white tracking-wide uppercase mb-4">
               TỔNG KẾT &amp; TRAO GIẢI
             </h2>
 
-            <!-- Khối vàng cam nổi bật trung tâm như khung hình 00:37-00:39 trong video -->
+            <!-- Khối vàng cam nổi bật trung tâm -->
             <div class="max-w-4xl mx-auto bg-amberbrand text-navy rounded-2xl py-5 sm:py-6 px-6 shadow-xl border-2 border-white">
               <div class="font-title font-black text-xl sm:text-2xl uppercase tracking-wider opacity-90 mb-1">
                 🏆 ĐỘI VÔ ĐỊCH
